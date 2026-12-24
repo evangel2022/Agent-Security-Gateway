@@ -43,7 +43,7 @@ const tracked = git(['ls-tree', '-r', '-l', 'HEAD']).trim().split(/\r?\n/).filte
   return { mode: m[1], type: m[2], sha: m[3], bytes: Number(m[4]), path: m[5] };
 });
 if (tracked.length === 0) { console.error('No tracked files found.'); process.exit(1); }
-const bad = tracked.filter((f) => !allowedRoot.test(f.path) || forbidden.some((re) => re.test(f.path)));
+const bad = tracked.filter((f) => !allowedRoot.test(f.path) || (f.path !== '.env.example' && forbidden.some((re) => re.test(f.path))));
 if (bad.length) { console.error(`Refusing to build: tracked files outside the public whitelist:\n${bad.map((b) => b.path).join('\n')}`); process.exit(1); }
 const huge = tracked.filter((f) => f.bytes > 10 * 1024 * 1024);
 if (huge.length) { console.error(`Refusing to build: unexpectedly large tracked files:\n${huge.map((h) => `${h.path} (${h.bytes})`).join('\n')}`); process.exit(1); }
