@@ -1,0 +1,256 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-labelledby="title desc">
+  <title id="title">Agent Security Gateway V1.1.0 — system architecture</title>
+  <desc id="desc">Architecture: AI agents and operators connect through a TLS reverse proxy to the single-node gateway with identity, policy, approval, MCP, provider, output guard, audit and persistence modules, backed by SQLite or PostgreSQL and optional external LLM, MCP and audit anchor endpoints.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#07111f"/><stop offset="100%" stop-color="#0b1c2e"/></linearGradient>
+    <linearGradient id="core" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#102b3f"/><stop offset="100%" stop-color="#0a1c2d"/></linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#2dd4bf"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#173247" stroke-width="1" opacity="0.45"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#5db4c9"/></marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f59e0b"/></marker>
+    <style>
+      .t { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
+      .h1 { font-size: 30px; font-weight: 700; fill: #f1f7fb; letter-spacing: 0.5px; }
+      .sub { font-size: 14px; fill: #86a6ba; }
+      .lane { font-size: 12px; font-weight: 700; letter-spacing: 1.6px; fill: #67b6c9; }
+      .boxTitle { font-size: 15px; font-weight: 650; fill: #e6f2f8; }
+      .body { font-size: 12px; fill: #90aec2; }
+      .small { font-size: 11px; fill: #6f92a9; }
+      .tag { font-size: 11px; font-weight: 600; fill: #a7dbe8; }
+      .box { fill: #0e2639; stroke: #25516a; stroke-width: 1.4; }
+      .svc { fill: #0b1c2d; stroke: #2a4359; stroke-width: 1.4; stroke-dasharray: 5 5; }
+    </style>
+  </defs>
+  <rect width="1600" height="1080" fill="url(#bg)"/>
+  <rect width="1600" height="1080" fill="url(#grid)"/>
+
+  <g transform="translate(64 46)">
+    <text class="t h1" x="0" y="30">Agent Security Gateway — System Architecture</text>
+    <text class="t sub" x="0" y="58">V1.1.0 · single-node enterprise gateway · request path, control plane and evidence plane</text>
+    <rect x="1272" y="-4" width="200" height="34" rx="17" fill="#0e2639" stroke="#2a5a73"/>
+    <text class="t tag" x="1296" y="18">SINGLE NODE · NO HA CLAIM</text>
+  </g>
+
+  <!-- Column labels -->
+  <g transform="translate(64 140)">
+    <text class="t lane" x="0" y="0">1 · CLIENTS &amp; IDENTITIES</text>
+    <text class="t lane" x="330" y="0">2 · INGRESS</text>
+    <text class="t lane" x="560" y="0">3 · GATEWAY CONTROL PLANE</text>
+    <text class="t lane" x="1268" y="0">4 · DATA &amp; EXTERNAL SERVICES</text>
+  </g>
+
+  <!-- External client boxes -->
+  <g class="t">
+    <g transform="translate(64 168)">
+      <rect class="box" width="248" height="104" rx="12"/>
+      <text class="boxTitle" x="18" y="30">AI Agents &amp; SDKs</text>
+      <text class="body" x="18" y="52">OpenAI-compatible clients call</text>
+      <text class="body" x="18" y="70">/v1/chat/completions with an</text>
+      <text class="body" x="18" y="88">Agent API key (hash + scopes)</text>
+    </g>
+    <g transform="translate(64 292)">
+      <rect class="box" width="248" height="104" rx="12"/>
+      <text class="boxTitle" x="18" y="30">Admin Console &amp; Operators</text>
+      <text class="body" x="18" y="52">Browser session · TOTP MFA</text>
+      <text class="body" x="18" y="70">RBAC 7 roles / 38 permissions</text>
+      <text class="body" x="18" y="88">CSRF + Origin on mutations</text>
+    </g>
+    <g transform="translate(64 416)">
+      <rect class="svc" width="248" height="104" rx="12"/>
+      <text class="boxTitle" x="18" y="30">Enterprise OIDC IdP</text>
+      <text class="body" x="18" y="52">Authorization Code + PKCE</text>
+      <text class="body" x="18" y="70">RS256 ID token via JWKS</text>
+      <text class="body" x="18" y="88">amr MFA assertion mapping</text>
+    </g>
+    <g transform="translate(64 540)">
+      <rect class="box" width="248" height="110" rx="12"/>
+      <text class="boxTitle" x="18" y="30">MCP Clients / Agents</text>
+      <text class="body" x="18" y="52">Streamable HTTP at /mcp</text>
+      <text class="body" x="18" y="70">Gateway-mediated discovery</text>
+      <text class="body" x="18" y="88">&amp; tool execution only — no direct</text>
+      <text class="body" x="18" y="104">remote tool API</text>
+    </g>
+  </g>
+
+  <!-- Ingress -->
+  <g transform="translate(342 164)">
+    <rect class="box" width="190" height="500" rx="14"/>
+    <text class="t boxTitle" x="18" y="32">TLS Reverse Proxy</text>
+    <text class="t body" x="18" y="54">Operator-managed nginx /</text>
+    <text class="t body" x="18" y="72">Caddy / TLS terminator</text>
+    <text class="t small" x="18" y="100">· HTTPS + HSTS</text>
+    <text class="t small" x="18" y="120">· overwrites X-Forwarded-For</text>
+    <text class="t small" x="18" y="140">· ASG_TRUSTED_PROXIES list</text>
+    <rect x="18" y="164" width="154" height="1" fill="#25516a"/>
+    <text class="t tag" x="18" y="192">ASG_PUBLIC_ORIGIN</text>
+    <text class="t tag" x="18" y="210">ASG_TRUSTED_PROXIES</text>
+    <rect x="18" y="232" width="154" height="1" fill="#25516a"/>
+    <text class="t small" x="18" y="262">In-process protection</text>
+    <text class="t small" x="18" y="282">· body-size cap (1 MiB def.)</text>
+    <text class="t small" x="18" y="302">· bounded concurrency (32)</text>
+    <text class="t small" x="18" y="322">· sliding-window rate limits</text>
+    <text class="t small" x="18" y="342">· request IDs / trace context</text>
+    <rect x="18" y="366" width="154" height="1" fill="#25516a"/>
+    <text class="t small" x="18" y="396">Loopback bind by default</text>
+    <text class="t tag" x="18" y="424">127.0.0.1:8787</text>
+    <text class="t small" x="18" y="464">No TLS is terminated inside</text>
+    <text class="t small" x="18" y="482">the gateway process itself.</text>
+  </g>
+
+  <!-- Core gateway container -->
+  <g transform="translate(560 164)">
+    <rect x="0" y="0" width="678" height="760" rx="18" fill="url(#core)" stroke="#2b627c" stroke-width="1.8"/>
+    <rect x="0" y="0" width="678" height="6" rx="3" fill="url(#accent)"/>
+    <text class="t boxTitle" x="24" y="40" font-size="19">Agent Security Gateway · V1.1.0 single-node process</text>
+    <text class="t small" x="24" y="62">All enforcement decisions are made server-side. Discovery, policy simulation and UI actions are not the boundary.</text>
+
+    <!-- row 1 -->
+    <g transform="translate(24 86)">
+      <rect class="box" width="196" height="122" rx="12"/>
+      <text class="t boxTitle" x="16" y="28">Identity &amp; Access</text>
+      <text class="t body" x="16" y="50">Admin sessions · MFA · OIDC</text>
+      <text class="t body" x="16" y="68">RBAC · CSRF/Origin · API keys</text>
+      <text class="t body" x="16" y="86">maker-checker policy changes</text>
+      <text class="t small" x="16" y="107">401 / 403 before mutation</text>
+    </g>
+    <g transform="translate(240 86)">
+      <rect class="box" width="196" height="122" rx="12"/>
+      <text class="t boxTitle" x="16" y="28">Policy Engine</text>
+      <text class="t body" x="16" y="50">Default deny · allowlist</text>
+      <text class="t body" x="16" y="68">Rules per agent/model/tool</text>
+      <text class="t body" x="16" y="86">allow · deny · redact · approval</text>
+      <text class="t small" x="16" y="107">immutable policy versions</text>
+    </g>
+    <g transform="translate(456 86)">
+      <rect class="box" width="198" height="122" rx="12"/>
+      <text class="t boxTitle" x="16" y="28">Detection &amp; Output Guard</text>
+      <text class="t body" x="16" y="50">Deterministic + heuristic</text>
+      <text class="t body" x="16" y="68">Prompt injection · PII/credentials</text>
+      <text class="t body" x="16" y="86">DLP · redaction · blocking</text>
+      <text class="t small" x="16" y="107">optional model-assisted, fail-closed</text>
+    </g>
+
+    <!-- row 2 -->
+    <g transform="translate(24 226)">
+      <rect class="box" width="300" height="152" rx="12"/>
+      <text class="t boxTitle" x="16" y="28">Human Approval Engine</text>
+      <text class="t body" x="16" y="50">Bound to request / trace / tool /</text>
+      <text class="t body" x="16" y="68">parameter digest / policy version</text>
+      <text class="t body" x="16" y="86">Maker ≠ checker where required;</text>
+      <text class="t body" x="16" y="104">single-use, consume-before-call</text>
+      <text class="t small" x="16" y="130">expiry → deny; replay → APPROVAL_REPLAY</text>
+    </g>
+    <g transform="translate(340 226)">
+      <rect class="box" width="314" height="152" rx="12"/>
+      <text class="t boxTitle" x="16" y="28">MCP Gateway &amp; Tool Plane</text>
+      <text class="t body" x="16" y="50">Registry · handshake · tool discovery</text>
+      <text class="t body" x="16" y="68">Allowlist + namespace + argument</text>
+      <text class="t body" x="16" y="86">schema + target validation</text>
+      <text class="t body" x="16" y="104">Gateway-only execution; audit/incident</text>
+      <text class="t small" x="16" y="130">remote failures/timeouts never retried as success</text>
+    </g>
+
+    <!-- row 3 -->
+    <g transform="translate(24 396)">
+      <rect class="box" width="300" height="142" rx="12"/>
+      <text class="t boxTitle" x="16" y="28">Provider Adapters</text>
+      <text class="t body" x="16" y="50">Explicit model → provider routing</text>
+      <text class="t body" x="16" y="68">AES-256-GCM encrypted credentials</text>
+      <text class="t body" x="16" y="86">Write-only API · masked hints</text>
+      <text class="t body" x="16" y="104">Health probes · call metadata</text>
+      <text class="t small" x="16" y="128">disabled/unavailable → fail closed</text>
+    </g>
+    <g transform="translate(340 396)">
+      <rect class="box" width="314" height="142" rx="12"/>
+      <text class="t boxTitle" x="16" y="28">Audit, Incident &amp; Evidence</text>
+      <text class="t body" x="16" y="50">Hash-linked audit chain (SHA-256)</text>
+      <text class="t body" x="16" y="68">Request → decision → threat →</text>
+      <text class="t body" x="16" y="86">incident → approval → execution</text>
+      <text class="t body" x="16" y="104">Sealed archive batches + HMAC</text>
+      <text class="t small" x="16" y="128">optional external anchor/alert webhook</text>
+    </g>
+
+    <!-- row 4 -->
+    <g transform="translate(24 556)">
+      <rect class="box" width="422" height="112" rx="12"/>
+      <text class="t boxTitle" x="16" y="28">Persistence Layer</text>
+      <text class="t body" x="16" y="50">SQLite WAL (default)  ·  PostgreSQL 16 (ASG_DB_BACKEND=postgres)</text>
+      <text class="t body" x="16" y="68">Synchronous adapter parity: get/all/run/exec/tx; pinned PG connection;</text>
+      <text class="t body" x="16" y="86">atomic rollback, append-only triggers, identities, migrations</text>
+    </g>
+    <g transform="translate(462 556)">
+      <rect class="box" width="192" height="112" rx="12"/>
+      <text class="t boxTitle" x="16" y="28">Operations</text>
+      <text class="t body" x="16" y="50">Status · config check</text>
+      <text class="t body" x="16" y="68">Metrics · backups</text>
+      <text class="t body" x="16" y="86">Guarded restore CLI</text>
+    </g>
+
+    <!-- fail closed strip -->
+    <rect x="24" y="688" width="630" height="48" rx="10" fill="#251c10" stroke="#7c5317"/>
+    <text class="t tag" x="40" y="717" fill="#f3c878">FAIL CLOSED: policy / detection / DB / audit / approval failures never produce an unverified success.</text>
+  </g>
+
+  <!-- Right: data & external -->
+  <g transform="translate(1268 168)">
+    <rect class="box" width="268" height="226" rx="14"/>
+    <text class="t boxTitle" x="18" y="32">Foundation Data</text>
+    <text class="t body" x="18" y="58">SQLite database file + WAL</text>
+    <text class="t body" x="18" y="80">PostgreSQL 16 database</text>
+    <text class="t body" x="18" y="106">Local backup directory</text>
+    <text class="t body" x="18" y="128">Local audit archive root</text>
+    <text class="t small" x="18" y="160">Backups/restore: SQLite VACUUM INTO</text>
+    <text class="t small" x="18" y="178">or PostgreSQL logical CLI with</text>
+    <text class="t small" x="18" y="196">SHA-256 manifest; restore guarded.</text>
+  </g>
+  <g transform="translate(1268 418)">
+    <rect class="svc" width="268" height="146" rx="14"/>
+    <text class="t boxTitle" x="18" y="32">LLM Provider (external)</text>
+    <text class="t body" x="18" y="56">OpenAI-compatible upstream over</text>
+    <text class="t body" x="18" y="74">HTTPS; egress URL validation.</text>
+    <text class="t small" x="18" y="102">Local mock upstream is a test/demo</text>
+    <text class="t small" x="18" y="120">fixture only. Real external provider</text>
+    <text class="t small" x="18" y="138">verification: NOT_RUN (no creds).</text>
+  </g>
+  <g transform="translate(1268 588)">
+    <rect class="svc" width="268" height="136" rx="14"/>
+    <text class="t boxTitle" x="18" y="32">Remote MCP Server (external)</text>
+    <text class="t body" x="18" y="56">Streamable HTTP / TLS; isolated local</text>
+    <text class="t body" x="18" y="74">notes server is the tested real MCP.</text>
+    <text class="t small" x="18" y="102">Third-party remote MCP: NOT_TESTED.</text>
+    <text class="t small" x="18" y="120">Post-call remote side effects cannot</text>
+    <text class="t small" x="18" y="136">be rolled back.</text>
+  </g>
+  <g transform="translate(1268 748)">
+    <rect class="svc" width="268" height="146" rx="14"/>
+    <text class="t boxTitle" x="18" y="32">OIDC / Anchor / Alerts</text>
+    <text class="t body" x="18" y="56">Enterprise IdP (OIDC), optional</text>
+    <text class="t body" x="18" y="74">audit anchor URL and alert webhook.</text>
+    <text class="t small" x="18" y="102">Mock IdP is a test fixture only.</text>
+    <text class="t small" x="18" y="120">Independent third-party anchor:</text>
+    <text class="t small" x="18" y="138">NOT_TESTED; local-only trust otherwise.</text>
+  </g>
+
+  <!-- arrows -->
+  <g fill="none" stroke="#5db4c9" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M312 220 H334"/>
+    <path d="M312 344 H334"/>
+    <path d="M312 468 H334"/>
+    <path d="M312 592 H334"/>
+    <path d="M532 250 H552"/>
+    <path d="M532 420 H552"/>
+    <path d="M532 620 H552"/>
+    <path d="M1242 250 H1260"/>
+    <path d="M1242 480 H1260"/>
+    <path d="M1242 650 H1260"/>
+    <path d="M1242 820 H1260"/>
+  </g>
+  <g fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="5 6" marker-end="url(#arrowAmber)">
+    <path d="M1238 330 C 1220 380, 1220 420, 1240 450"/>
+  </g>
+
+  <g transform="translate(64 1010)" class="t">
+    <rect x="0" y="0" width="1472" height="1" fill="#1f4057"/>
+    <text class="small" x="0" y="28">Boundaries: single-node only; no HA/replication/PITR claim · external Provider / enterprise IdP / third-party MCP / independent anchor are NOT_TESTED in V1.1.0 · evidence: docs/v1.1.0 and release/RELEASE-VERIFICATION-1.1.0.json</text>
+  </g>
+</svg>

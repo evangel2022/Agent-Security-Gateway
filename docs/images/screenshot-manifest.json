@@ -1,0 +1,91 @@
+{
+  "generatedAt": "2026-12-24T13:54:56.439Z",
+  "product": "Agent Security Gateway V1.1.0",
+  "consoleUrl": "http://127.0.0.1:8787",
+  "captureContext": "Real local V1.1.0 built console (dist) against the local synthetic demo dataset; no mock-up or edited UI. No local filesystem paths, secrets or credentials are visible; demo operator names/records are synthetic.",
+  "screenshots": [
+    {
+      "file": "docs/images/console-overview.png",
+      "route": "/",
+      "description": "Command Center — unified security posture, live gateway metrics, policy coverage and audit integrity",
+      "sha256": "34ff91fd82230c57dda53cc86740009c9b3a15793a3cdaf55b243adf080d4919",
+      "bytes": 584023
+    },
+    {
+      "file": "docs/images/agent-profile.png",
+      "route": "/agents/agt-7f3a91",
+      "description": "Agent profile — demo Atlas Research Copilot: relationships, tools, models, MCP servers and access footprint",
+      "sha256": "ec9b43fb5d65ab2911e4cf672b255680d983fe9fb2bf9447f6e5d9d48a2e87c5",
+      "bytes": 589564
+    },
+    {
+      "file": "docs/images/threat-decisions.png",
+      "route": "/threats",
+      "description": "Threat Detection — observed detections separated from applied enforcement, with agent/request linkage",
+      "sha256": "23d309d9d3fbfd623c437d9ad0bdc1b9a935726620bc7cf9cf139b8770258874",
+      "bytes": 420433
+    },
+    {
+      "file": "docs/images/policy-maker-checker.png",
+      "route": "/policy-changes",
+      "description": "Policy Changes — maker-checker queue with distinct approver and immutable version workflow",
+      "sha256": "ac35cfc804d4e54c1fd91662a30fa1b33a7a378ddbe89d2102793ffbe11ca98c",
+      "bytes": 530911
+    },
+    {
+      "file": "docs/images/approval-queue.png",
+      "route": "/approvals",
+      "description": "Approvals — pending human decision for a bound high-risk tool call",
+      "sha256": "399986b714dbab7deb2f33a67d48459e2b391b2ec740c8371951e92e98948444",
+      "bytes": 511683
+    },
+    {
+      "file": "docs/images/incident-investigation.png",
+      "route": "/incidents/inc-b63ef78bc68e",
+      "description": "Incident investigation — linked signals, trace, triage and redacted evidence export",
+      "sha256": "33a89e5f036f26da1727a4099bdbfbf477f4571dd8de10ea41b380e95caa749b",
+      "bytes": 378944
+    },
+    {
+      "file": "docs/images/audit-integrity.png",
+      "route": "/audit-archive",
+      "description": "Audit Archive & Retention — hash-chain verification, sealed archive batches and trust boundary",
+      "sha256": "65dea826f18ba0424b1c69b0b30d80a25be55166318cfe56a899ef0aef940246",
+      "bytes": 431729
+    },
+    {
+      "file": "docs/images/sso-mfa.png",
+      "route": "/admin/sso",
+      "description": "SSO & MFA — OIDC provider configuration, loopback mock IdP clearly labelled as a test fixture, MFA policy",
+      "sha256": "d353f60dc3b3e0d606fb763e27103164626b783ca6ff965ef7da466d1906d558",
+      "bytes": 502438
+    },
+    {
+      "file": "docs/images/mcp-registry.png",
+      "route": "/mcp-servers",
+      "description": "MCP Registry — gateway-mediated external MCP servers, discovery and endpoint controls",
+      "sha256": "a749ec94da9081832776a2add2cb65b1316344a3fa0e849293b2cfb490a8ce7a",
+      "bytes": 375198
+    }
+  ],
+  "diagrams": [
+    {
+      "file": "docs/images/banner.svg",
+      "description": "Project banner — brand, positioning and control-domain tags (hand-authored SVG)",
+      "sha256": "1ee743bbee56fa2f2b6a10861fa6fcb747e68174a10296185ab6d34b12de917b",
+      "bytes": 8325
+    },
+    {
+      "file": "docs/images/architecture.svg",
+      "description": "System architecture — single-node gateway, control/evidence planes, persistence and external services (hand-authored SVG)",
+      "sha256": "a08dc92ddf564cf47fa753deee07c9622836566415cabb81d6fcfba3a8f9a4b0",
+      "bytes": 15612
+    },
+    {
+      "file": "docs/images/request-security-flow.svg",
+      "description": "Request security control flow — auth, policy/detection, allow/deny/redact/approval branches, bound approvals, execution, output guard and audit (hand-authored SVG)",
+      "sha256": "4764bcd030710aeb6843fa57d91bb84ad469b460ffaf89fd1d694acc69e3b959",
+      "bytes": 14449
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1060" viewBox="0 0 1600 1060" role="img" aria-labelledby="title desc">
+  <title id="title">Agent request security control flow — Agent Security Gateway V1.1.0</title>
+  <desc id="desc">Request flow: authenticated agent request, policy and detection evaluation, allow/deny/redact/approval branches, bound single-use approval, provider or MCP execution, output inspection, append-only audit chain, incidents and archive.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#07111f"/><stop offset="100%" stop-color="#0b1c2e"/></linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#2dd4bf"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#173247" stroke-width="1" opacity="0.4"/></pattern>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#5db4c9"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f87171"/></marker>
+    <marker id="aa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f59e0b"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#34d399"/></marker>
+    <style>
+      .t { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
+      .h1 { font-size: 30px; font-weight: 700; fill: #f1f7fb; }
+      .sub { font-size: 14px; fill: #86a6ba; }
+      .lane { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; fill: #67b6c9; }
+      .title { font-size: 15px; font-weight: 650; fill: #e6f2f8; }
+      .body { font-size: 12px; fill: #94b3c6; }
+      .small { font-size: 11px; fill: #7598ae; }
+      .tag { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; }
+      .box { fill: #0e2639; stroke: #25516a; stroke-width: 1.5; }
+      .good { fill: #0c2a25; stroke: #2b7a64; stroke-width: 1.5; }
+      .warn { fill: #2a2110; stroke: #8a631f; stroke-width: 1.5; }
+      .bad { fill: #2a1418; stroke: #7f3540; stroke-width: 1.5; }
+      .evidence { fill: #171f3a; stroke: #4b5b92; stroke-width: 1.5; }
+    </style>
+  </defs>
+  <rect width="1600" height="1060" fill="url(#bg)"/>
+  <rect width="1600" height="1060" fill="url(#grid)"/>
+  <g transform="translate(64 46)">
+    <text class="t h1" x="0" y="30">Agent Request Security Control Flow</text>
+    <text class="t sub" x="0" y="58">Every request is authenticated, evaluated and audited server-side. Detection records what was observed; enforcement records what the gateway did.</text>
+    <rect x="1250" y="-4" width="222" height="34" rx="17" fill="#0e2639" stroke="#2a5a73"/>
+    <text class="t tag" x="1274" y="18" fill="#a7dbe8">V1.1.0 · FAIL-CLOSED PATH</text>
+  </g>
+
+  <!-- Step 1 -->
+  <g transform="translate(64 130)">
+    <text class="t lane" x="0" y="0">STEP 1 · AUTHENTICATED ENTRY</text>
+    <rect class="box" x="0" y="16" width="290" height="112" rx="12"/>
+    <text class="t title" x="18" y="44">Agent request</text>
+    <text class="t body" x="18" y="68">POST /v1/chat/completions</text>
+    <text class="t body" x="18" y="86">or POST /mcp · Agent API key</text>
+    <text class="t small" x="18" y="110">Bearer key → hash lookup · status/scopes</text>
+
+    <rect class="box" x="330" y="16" width="310" height="112" rx="12"/>
+    <text class="t title" x="348" y="44">Ingress guards</text>
+    <text class="t body" x="348" y="68">Rate limit · body size cap · concurrency</text>
+    <text class="t body" x="348" y="86">Request ID / trace context · schema</text>
+    <text class="t small" x="348" y="110">Admin routes also require session + CSRF/Origin</text>
+
+    <rect class="bad" x="680" y="16" width="250" height="112" rx="12"/>
+    <text class="t title" x="698" y="44" fill="#ffd5da">Reject early</text>
+    <text class="t body" x="698" y="68">401 · 403 · 413 · 429 · 503</text>
+    <text class="t body" x="698" y="86">No upstream or tool call</text>
+    <text class="t small" x="698" y="110">Audited with outcome blocked/failed</text>
+
+    <rect class="evidence" x="1190" y="16" width="282" height="112" rx="12"/>
+    <text class="t title" x="1208" y="44">Context assembled</text>
+    <text class="t body" x="1208" y="68">Agent · identity · model · route</text>
+    <text class="t body" x="1208" y="86">tool · policy version · request trace</text>
+    <text class="t small" x="1208" y="110">source IP resolved only via trusted proxies</text>
+  </g>
+  <g fill="none" stroke="#5db4c9" stroke-width="2" marker-end="url(#a)">
+    <path d="M354 202 H390"/>
+    <path d="M704 202 H740" stroke="#f87171" marker-end="url(#ar)"/>
+    <path d="M594 258 V276 H1394 V262"/>
+  </g>
+
+  <!-- Step 2: policy + detection -->
+  <g transform="translate(64 290)">
+    <text class="t lane" x="0" y="0">STEP 2 · EVALUATION (FAIL-CLOSED)</text>
+    <rect class="box" x="0" y="16" width="590" height="154" rx="14"/>
+    <text class="t title" x="20" y="46">Policy engine — default deny</text>
+    <text class="t body" x="20" y="72">Agent / model / tool allowlists · risk level · data classification · route conditions</text>
+    <text class="t body" x="20" y="92">Actions: allow · deny · redact · require approval. Published policy versions are immutable.</text>
+    <text class="t small" x="20" y="120">Policy lookup failure ⇒ 503 fail closed. High-risk approval stays mandatory.</text>
+    <text class="t small" x="20" y="140">Maker-checker: a different admin approves policy changes (audited emergency path).</text>
+
+    <rect class="box" x="620" y="16" width="520" height="154" rx="14"/>
+    <text class="t title" x="640" y="46">Detection layers</text>
+    <text class="t body" x="640" y="72">Deterministic + heuristic checks: prompt injection, tool misuse,</text>
+    <text class="t body" x="640" y="92">excessive privilege, credential exposure, PII/DLP, malicious URLs, outputs.</text>
+    <text class="t body" x="640" y="114">Optional model-assisted classifier: additive, fail-closed when unavailable.</text>
+    <text class="t small" x="640" y="142">Detection is not the only boundary. Corpus accuracy ≠ production accuracy.</text>
+
+    <rect class="evidence" x="1170" y="16" width="302" height="154" rx="14"/>
+    <text class="t title" x="1190" y="46">Decision record</text>
+    <text class="t body" x="1190" y="72">action · severity · confidence</text>
+    <text class="t body" x="1190" y="92">policy/rule IDs · envelope digest</text>
+    <text class="t body" x="1190" y="112">redaction + enforcement result</text>
+    <text class="t small" x="1190" y="142">Linked to request/trace/threat/incident</text>
+  </g>
+  <g fill="none" stroke="#5db4c9" stroke-width="2" marker-end="url(#a)">
+    <path d="M654 382 H680"/>
+    <path d="M1204 382 H1230"/>
+    <path d="M554 258 V302"/>
+  </g>
+
+  <!-- Step 3: decision hub -->
+  <g transform="translate(64 496)">
+    <text class="t lane" x="0" y="0">STEP 3 · ENFORCEMENT BRANCHES</text>
+    <g transform="translate(0 18)">
+      <rect class="bad" width="290" height="158" rx="13"/>
+      <text class="t tag" x="18" y="30" fill="#ffb3bd">DENY / BLOCKED</text>
+      <text class="t title" x="18" y="56">Stop before execution</text>
+      <text class="t body" x="18" y="80">403 / JSON-RPC policy error</text>
+      <text class="t body" x="18" y="98">No upstream call, no tool side effect</text>
+      <text class="t small" x="18" y="124">Blocked audit + threat/incident linkage;</text>
+      <text class="t small" x="18" y="142">response carries no model content.</text>
+    </g>
+    <g transform="translate(318 18)">
+      <rect class="warn" width="290" height="158" rx="13"/>
+      <text class="t tag" x="18" y="30" fill="#f5cf86">APPROVAL REQUIRED</text>
+      <text class="t title" x="18" y="56">Pause, bind, wait for human</text>
+      <text class="t body" x="18" y="80">Approval bound to request / trace / tool /</text>
+      <text class="t body" x="18" y="98">argument digest / policy version / target</text>
+      <text class="t small" x="18" y="124">No execution until a distinct authorized admin</text>
+      <text class="t small" x="18" y="142">approves; expiry, deny, tamper → no call.</text>
+    </g>
+    <g transform="translate(636 18)">
+      <rect class="good" width="290" height="158" rx="13"/>
+      <text class="t tag" x="18" y="30" fill="#9af0cf">ALLOW · PROVIDER PATH</text>
+      <text class="t title" x="18" y="56">Controlled LLM call</text>
+      <text class="t body" x="18" y="80">Explicit model→provider route;</text>
+      <text class="t body" x="18" y="98">egress URL validation, timeout, no retry</text>
+      <text class="t small" x="18" y="124">Response output guard inspects PII,</text>
+      <text class="t small" x="18" y="142">credentials and unsafe output; SSE buffered.</text>
+    </g>
+    <g transform="translate(954 18)">
+      <rect class="good" width="290" height="158" rx="13"/>
+      <text class="t tag" x="18" y="30" fill="#9af0cf">ALLOW · MCP TOOL PATH</text>
+      <text class="t title" x="18" y="56">Gateway-mediated tool call</text>
+      <text class="t body" x="18" y="80">Allowlist · namespace · args schema ·</text>
+      <text class="t body" x="18" y="98">target regex validation · timeouts</text>
+      <text class="t small" x="18" y="124">Single-use approval consumed atomically</text>
+      <text class="t small" x="18" y="142">BEFORE the call; replay/tamper rejected.</text>
+    </g>
+    <g transform="translate(1272 18)">
+      <rect class="warn" width="200" height="158" rx="13"/>
+      <text class="t tag" x="18" y="30" fill="#f5cf86">REDACT / INSPECT</text>
+      <text class="t title" x="18" y="56">Mask before release</text>
+      <text class="t body" x="18" y="80">PII / credentials</text>
+      <text class="t body" x="18" y="98">replaced or withheld</text>
+      <text class="t small" x="18" y="124">Original values never</text>
+      <text class="t small" x="18" y="142">written to metadata audit.</text>
+    </g>
+  </g>
+
+  <!-- arrows policy to branches -->
+  <g fill="none" stroke="#5db4c9" stroke-width="2" marker-end="url(#a)">
+    <path d="M340 474 V514 H145"/>
+    <path d="M340 474 V514 H463"/>
+    <path d="M960 474 V514 H781"/>
+    <path d="M960 474 V514 H1099"/>
+    <path d="M1380 474 V514 H1372"/>
+  </g>
+
+  <!-- Step 4: approval + execution + output -->
+  <g transform="translate(64 718)">
+    <text class="t lane" x="0" y="0">STEP 4 · APPROVAL CONSUMPTION, EXECUTION &amp; OUTPUT</text>
+    <rect class="warn" x="0" y="16" width="360" height="146" rx="13"/>
+    <text class="t title" x="18" y="44">Human decision + atomic consumption</text>
+    <text class="t body" x="18" y="68">RBAC + CSRF; maker ≠ checker where required.</text>
+    <text class="t body" x="18" y="86">Approve does not execute. Agent retries with the</text>
+    <text class="t body" x="18" y="104">same bound parameters → consumed once before</text>
+    <text class="t body" x="18" y="122">the remote call → execution result recorded.</text>
+    <text class="t small" x="18" y="146">Expired / denied / replayed / changed args ⇒ blocked.</text>
+
+    <rect class="box" x="390" y="16" width="410" height="146" rx="13"/>
+    <text class="t title" x="408" y="44">Remote execution &amp; failure semantics</text>
+    <text class="t body" x="408" y="68">Provider / MCP timeout or cancellation → no retry,</text>
+    <text class="t body" x="408" y="86">no success claim, execution recorded as failed.</text>
+    <text class="t body" x="408" y="104">Post-call remote audit failure: response withheld,</text>
+    <text class="t body" x="408" y="122">possible side effect flagged for reconciliation.</text>
+    <text class="t small" x="408" y="146">Approval already consumed; recovery requires a new approval.</text>
+
+    <rect class="box" x="830" y="16" width="330" height="146" rx="13"/>
+    <text class="t title" x="848" y="44">Output guard (response)</text>
+    <text class="t body" x="848" y="68">Inspect model or tool output before release.</text>
+    <text class="t body" x="848" y="86">PII / credential redaction or hard block;</text>
+    <text class="t body" x="848" y="104">SSE is safety-buffered (TTFB = full generation).</text>
+    <text class="t small" x="848" y="130">Metadata-only logging: prompts/responses are not</text>
+    <text class="t small" x="848" y="146">persisted in full by default.</text>
+
+    <rect class="evidence" x="1190" y="16" width="282" height="146" rx="13"/>
+    <text class="t title" x="1208" y="44">Audit chain + evidence</text>
+    <text class="t body" x="1208" y="68">Append-only events · SHA-256</text>
+    <text class="t body" x="1208" y="86">prev-hash links · sequence checks</text>
+    <text class="t body" x="1208" y="104">Incident / threat / execution linkage</text>
+    <text class="t small" x="1208" y="130">Sealed archive batches + HMAC;</text>
+    <text class="t small" x="1208" y="146">optional external anchor / alert webhook.</text>
+  </g>
+
+  <!-- horizontal connectors bottom -->
+  <g fill="none" stroke="#5db4c9" stroke-width="2" marker-end="url(#a)">
+    <path d="M527 672 V700 H244 V730"/>
+    <path d="M845 672 V696 H720 V730"/>
+    <path d="M1163 672 V700 H780 V730"/>
+    <path d="M1436 672 V706 H1059 V730"/>
+    <path d="M428 808 H450"/>
+    <path d="M868 808 H890"/>
+    <path d="M1228 808 H1250"/>
+  </g>
+
+  <!-- Fail closed footer -->
+  <g transform="translate(64 936)">
+    <rect x="0" y="0" width="1472" height="68" rx="12" fill="#1b1610" stroke="#72501c"/>
+    <text class="t tag" x="20" y="26" fill="#f3c878">FAIL-CLOSED RULES</text>
+    <text class="t small" x="20" y="48" fill="#d5bc91">Policy / detection / DB / audit / approval dependency unavailable → error, no unverified success. Audit write failure rolls back the approved execution where possible. Remote MCP side effects cannot be rolled back; post-call audit failure is surfaced for reconciliation. Single-node only.</text>
+    <text class="t small" x="0" y="98" fill="#6f92a9">V1.1.0 · Author: Lei Meng · evidence: docs/SECURITY.md, docs/v1.1.0/SECURITY-TEST-REPORT.md</text>
+  </g>
+</svg>

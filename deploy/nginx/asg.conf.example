@@ -1,0 +1,63 @@
+# Agent Security Gateway V1.1 — nginx TLS reverse proxy example.
+# Replace server_name, certificate paths and the upstream port as needed.
+# Gateway should bind loopback only: ASG_HOST=127.0.0.1 ASG_PORT=8787
+# Set ASG_PUBLIC_ORIGIN=https://asg.example.com so session cookies are Secure
+# and CSRF Origin validation accepts this host.
+# V1.1.0: set ASG_TRUSTED_PROXIES=127.0.0.1 (the nginx peer address) so req.ip /
+# per-IP rate limits / audit source_ip use the X-Forwarded-For chain. Never use
+# '*' or trust proxies that are not under your control.
+# nginx overwrites X-Forwarded-For with $proxy_add_x_forwarded_for; only expose
+# the gateway on loopback (ASG_HOST=127.0.0.1) behind this listener.
+
+limit_req_zone $binary_remote_addr zone=asg_admin:10m rate=20r/s;
+limit_req_zone $binary_remote_addr zone=asg_gateway:10m rate=10r/s;
+
+server {
+    listen 80;
+    server_name asg.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name asg.example.com;
+
+    ssl_certificate     /etc/ssl/asg/fullchain.pem;
+    ssl_certificate_key /etc/ssl/asg/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy no-referrer always;
+
+    # Keep at least the gateway body limit (ASG_MAX_BODY_BYTES, default 2 MiB).
+    client_max_body_size 4m;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_read_timeout 120s;
+    proxy_buffering off;
+
+    location /api/ {
+        limit_req zone=asg_admin burst=40 nodelay;
+        proxy_pass http://127.0.0.1:8787;
+        add_header Cache-Control "no-store" always;
+    }
+    location /v1/ {
+        limit_req zone=asg_gateway burst=40 nodelay;
+        proxy_pass http://127.0.0.1:8787;
+        add_header Cache-Control "no-store" always;
+    }
+    location = /mcp {
+        limit_req zone=asg_gateway burst=40 nodelay;
+        proxy_pass http://127.0.0.1:8787;
+        add_header Cache-Control "no-store" always;
+    }
+    location / {
+        proxy_pass http://127.0.0.1:8787;
+    }
+}

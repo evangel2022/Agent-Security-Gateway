@@ -1,0 +1,26 @@
+# Agent Security Gateway V1.1 — Caddy TLS reverse proxy example.
+# Replace asg.example.com and adjust the loopback port.
+# Gateway env: ASG_HOST=127.0.0.1 ASG_PORT=8787 ASG_PUBLIC_ORIGIN=https://asg.example.com
+# V1.1.0: also set ASG_TRUSTED_PROXIES=127.0.0.1 (Caddy peer) so per-IP rate limits
+# and audit source_ip use the forwarded client IP. Never trust wildcard proxies.
+
+asg.example.com {
+    encode gzip
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        Referrer-Policy no-referrer
+        -Server
+    }
+    @dynamic path /api/* /v1/* /mcp
+    header @dynamic Cache-Control "no-store"
+    reverse_proxy 127.0.0.1:8787 {
+        header_up Host {host}
+        header_up X-Forwarded-Proto {scheme}
+        flush_interval -1
+    }
+    request_body {
+        max_size 4MB
+    }
+}

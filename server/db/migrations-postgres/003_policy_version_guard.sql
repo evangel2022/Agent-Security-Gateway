@@ -1,0 +1,1 @@
+-- PostgreSQL: policy_versions guard triggers are defined in 002_indexes_triggers.sql.

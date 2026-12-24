@@ -1,0 +1,397 @@
+/* V1.1 enterprise admin surfaces (Users & Roles, SSO/MFA, Policy Changes).
+   Built on the existing V1.0 page/token system; additive only. */
+.adm-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.adm-page .page-header {
+  margin-bottom: 0;
+}
+.adm-mfa-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr);
+  gap: 16px;
+}
+.adm-mfa-panel,
+.adm-matrix-panel,
+.adm-password-panel,
+.adm-perm-editor {
+  background: var(--surface, #11161d);
+  border: 1px solid var(--border, #26313d);
+  border-radius: 14px;
+  padding: 18px;
+}
+.adm-mfa-active {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.adm-mfa-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.adm-mfa-fact-value {
+  font-weight: 600;
+}
+.adm-mfa-secret-box,
+.adm-otpauth {
+  background: rgba(11, 15, 20, 0.6);
+  border: 1px dashed var(--border, #2d3947);
+  border-radius: 10px;
+  padding: 12px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.adm-mfa-verify-row,
+.adm-mfa-actions,
+.adm-perm-foot,
+.adm-policy-foot,
+.adm-form-error {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.adm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.adm-form-error,
+.adm-field-warn {
+  color: #f5a3a3;
+  font-size: 12px;
+}
+.adm-matrix-wrap {
+  overflow-x: auto;
+}
+.adm-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.adm-matrix th,
+.adm-matrix td {
+  border-bottom: 1px solid var(--border, #26313d);
+  padding: 7px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.adm-matrix__role-head,
+.adm-matrix__role-meta {
+  min-width: 180px;
+}
+.adm-matrix__perm {
+  text-align: center;
+}
+.adm-matrix__perm-head {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--text-muted, #8e9bab);
+}
+.adm-matrix__edit {
+  margin-left: 8px;
+}
+.adm-perm-editor {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.adm-perm-group__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.adm-perm-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--border, #2b3644);
+  border-radius: 8px;
+  font-size: 12px;
+}
+.adm-inline-note,
+.adm-applied-note,
+.adm-mfa-locked-note {
+  border-left: 3px solid #4ea8ff;
+  background: rgba(78, 168, 255, 0.08);
+  padding: 9px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.adm-person-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.adm-user-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.adm-user-cell__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.adm-user-cell__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-weight: 600;
+}
+.adm-user-cell__meta,
+.adm-user-cell__ids {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--text-muted, #8e9bab);
+  overflow-wrap: anywhere;
+}
+.adm-user-cell__meta .mono {
+  color: var(--text-secondary, #b6c0cc);
+}
+.adm-sep {
+  opacity: 0.45;
+}
+
+/* OIDC provider cards (SSO & MFA page) */
+.adm-provider-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.adm-provider-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border, #26313d);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.adm-provider-card.is-disabled {
+  opacity: 0.72;
+}
+.adm-provider-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.adm-provider-card__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.adm-provider-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(78, 168, 255, 0.12);
+  color: #9fd0ff;
+}
+.adm-provider-card__title-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.adm-provider-card__name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.adm-provider-card__id {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  color: var(--text-muted, #8e9bab);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.adm-provider-card__actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.adm-provider-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+.adm-provider-meta__wide {
+  grid-column: 1 / -1;
+}
+.adm-provider-meta dt {
+  color: var(--text-muted, #8e9bab);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 3px;
+}
+.adm-provider-meta dd {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.adm-secret-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary, #b6c0cc);
+}
+.adm-secret-hint.is-missing {
+  color: #f2c777;
+}
+@media (max-width: 700px) {
+  .adm-provider-card__actions {
+    width: 100%;
+  }
+}
+.adm-person-cell__meta,
+.adm-meta-inline,
+.adm-lastlogin {
+  color: var(--text-muted, #8e9bab);
+  font-size: 12px;
+}
+.adm-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(78, 168, 255, 0.15);
+  color: #9fd0ff;
+  font-weight: 600;
+  font-size: 11px;
+  margin-right: 8px;
+}
+.adm-icon-btn {
+  background: transparent;
+  border: 1px solid var(--border, #2b3644);
+  border-radius: 7px;
+  padding: 5px;
+  cursor: pointer;
+  color: inherit;
+  display: inline-flex;
+}
+.adm-icon-btn--danger {
+  color: #f28b8b;
+  border-color: rgba(242, 139, 139, 0.35);
+}
+.adm-icon-btn--success {
+  color: #77d8a4;
+  border-color: rgba(119, 216, 164, 0.35);
+}
+.adm-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.adm-chip {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border, #2b3644);
+}
+.adm-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+}
+.adm-choice {
+  border: 1px solid var(--border, #2b3644);
+  border-radius: 10px;
+  padding: 10px;
+}
+.adm-otpauth__uri {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.adm-mfa-actions {
+  margin-top: 10px;
+}
+.adm-modal-count,
+.adm-drawer-title {
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  .adm-mfa-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Policy change request surfaces (shared with the SecurityPolicies maker-checker form) */
+.mc-page,
+.pc-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.mc-card,
+.pc-card {
+  background: var(--surface, #11161d);
+  border: 1px solid var(--border, #26313d);
+  border-radius: 14px;
+  padding: 16px;
+}
+.mc-row,
+.pc-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.mc-note,
+.pc-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.mc-actions,
+.pc-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.mc-error,
+.pc-error {
+  color: #f5a3a3;
+  font-size: 12px;
+}
+.mc-reasons,
+.pc-reasons {
+  font-size: 12px;
+  color: var(--text-muted, #8e9bab);
+}
